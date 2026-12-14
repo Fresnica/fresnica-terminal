@@ -2,6 +2,7 @@
  * Fresnica's pinned design tokens own every color; no live wallet access.
  */
 mod palette;
+mod watch_view;
 use nsh_base::button;
 use nsh_core::{element::desktop::window as app_window, prelude::*};
 use palette::palette;
@@ -112,7 +113,7 @@ fn tab(
         )
 }
 
-fn home(dark: Signal<bool>, hidden: Signal<bool>) -> impl IntoElement {
+fn home(dark: Signal<bool>, hidden: Signal<bool>, watch: Signal<bool>) -> impl IntoElement {
     view()
         .gap_3()
         .child(
@@ -209,6 +210,15 @@ fn home(dark: Signal<bool>, hidden: Signal<bool>) -> impl IntoElement {
             dark,
             true,
         ))
+        .child(
+            button()
+                .min_h(px(44.0))
+                .on_press(move || watch.set(true))
+                .child(
+                    text("Watch testnet account")
+                        .text_color(move || rgb(palette(dark.get()).primary)),
+                ),
+        )
 }
 
 fn placeholder(selected: Signal<usize>, dark: Signal<bool>) -> impl IntoElement {
@@ -244,6 +254,7 @@ pub fn App() -> impl IntoElement {
     let dark = signal(false);
     let hidden = signal(false);
     let selected = signal(0_usize);
+    let watch = signal(false);
     let content = move || {
         view()
             .flex_1()
@@ -294,8 +305,12 @@ pub fn App() -> impl IntoElement {
                             view()
                                 .p_3()
                                 .child(when(
-                                    move || selected.get() == 0,
-                                    move || home(dark, hidden),
+                                    move || selected.get() == 0 && !watch.get(),
+                                    move || home(dark, hidden, watch),
+                                ))
+                                .child(when(
+                                    move || selected.get() == 0 && watch.get(),
+                                    move || watch_view::page(dark, hidden, watch),
                                 ))
                                 .child(when(
                                     move || selected.get() != 0,

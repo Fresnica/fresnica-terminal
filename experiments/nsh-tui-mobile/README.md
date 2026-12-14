@@ -1,57 +1,37 @@
 # Fresnica NSH experimental shell
 
-A **read-only UI experiment** for the Fresnica wallet, built once in Rust with
-[Native Shell v0.9.0](https://github.com/longbridge/nsh/tree/v0.9.0).
-It runs the same Rust component on NSH TUI and supports mobile-target host builds.
+Pure Rust [Native Shell v0.9.0](https://github.com/longbridge/nsh/tree/v0.9.0) feasibility experiment for Fresnica's TUI and Mobile. The default Home shows clearly labeled synthetic data. The explicit **Watch testnet account** page reads public Testnet balances via the existing Fresnica Application Capability.
 
-This project is deliberately **not** a second wallet: all displayed balances are
-synthetic fixtures, and Send/Receive/Swap are disabled. There is no network access,
-key storage, transaction preparation, signature or broadcast implementation.
+No production wallet store, signing, key import, transaction preparation or broadcast. Public lookup creates a temporary watch-only record under this app's own data directory and removes it on completion. No query is made by opening the app.
 
-## Brand design authority
+## Design authority
 
-- Pinned design: [Pixman022/fresnica-ui](https://github.com/Pixman022/fresnica-ui/tree/73473dfc2a53dff063b315fb66341c764d918b8f), platform token source **1.1.1**.
-- `design/platform-token-source.json` is a byte-for-byte snapshot (SHA-256 `cf9264fde121b5dab58b8f2ab82b2e470563cedacb31adb9527a8b3c332b5ec2`).
-- `scripts/sync_tokens.py` generates `src/palette.rs`. Run with `--check` to detect drift.
-- `design/tokens.css` is a reference export of the same approved design system. The Rust UI does not load CSS.
-- Token meanings are the same across TUI and mobile; exact appearance remains platform-renderer-specific.
-- 44 pt target floor, accessible text roles, safe area, light/dark states and responsive layout are included in this proof of concept.
+- Pinned Fresnica UI platform tokens 1.1.1: [73473dfc](https://github.com/Pixman022/fresnica-ui/tree/73473dfc2a53dff063b315fb66341c764d918b8f).
+- `design/platform-token-source.json` is the frozen source; `scripts/sync_tokens.py --check` verifies the generated Rust palette.
+- TUI and Mobile reuse the same Rust component and semantic color roles.
 
 ## Run
 
-Install the NSH CLI version 0.9.0 and Rust 1.100.1 or newer.
+Install NSH CLI 0.9.0 and Rust 1.100.1 with rustfmt.
 
 ```sh
 python3 scripts/sync_tokens.py --check
+cargo test --manifest-path watch/Cargo.toml --lib
 cargo check --lib
-cargo test --lib
 nsh test App.test.tsx --target tui
 nsh test App.tui-layout.test.tsx --target tui
+nsh test App.watch.test.tsx --target tui
 nsh test App.mobile.test.tsx
 nsh run --target tui
 ```
 
-For Android, install Android SDK/NDK, emulator or connect a phone; then
-`nsh run --target android`. For iOS use a macOS host with Xcode and
-`nsh run --target ios`. The headless `platform: "android"` and
-`platform: "ios"` tests do **not** replace emulator/physical-device proof.
+Android ARM64 build: `nsh package . --target android --abi arm64-v8a` with the Android SDK/NDK. The GitHub Actions experimental workflow builds and retains a debug-signed APK artifact, not a product release.
 
-## Architecture
+## Boundaries and evidence
 
-```text
-NSH Rust UI (src/lib.rs)
-  └─ palette.rs (generated from pinned Fresnica design tokens)
-  └─ demo fixtures (synthetic only)
+- [First work packages](docs/WORKPACKS.md) and [TUI proof](docs/EVIDENCE.md) describe the initial fixture-only experiment.
+- [WP06/07](docs/WP06-WP07.md) records real read-only integration, dependency compatibility and Android gate.
+- Fresnica client is pinned to the isolated compatibility revision `06846412`; production `FRESNICA_REV` and RN Mobile remain unchanged.
+- Headless tests and TUI screenshots cannot substitute for native Android/iOS visual acceptance.
 
-Next read-only slice:
-NSH UI → Fresnica Application Capability/client → SDK (no direct Core access)
-```
-
-Product workflows remain in `luneShaoGM/fresnica`. Cryptographic and
-security semantics remain in `Fresnica/fresnica`. See `docs/WORKPACKS.md`.
-
-## Source provenance
-
-Brand tokens and CSS are from `Pixman022/fresnica-ui`, MIT license;
-license preserved in `design/LICENSE`.
-No source was copied from the Stellar/Xaman donor app.
+Design tokens and CSS originate from Pixman022/fresnica-ui, MIT; see `design/LICENSE`.

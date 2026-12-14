@@ -10,3 +10,5 @@ publish = false
 nsh-core = "=0.9.0"
 nsh-base = "=0.9.0"
 env_logger = "0.11"
+futures-channel = "0.3"
+fresnica-nsh-watch = { path = "watch" }
