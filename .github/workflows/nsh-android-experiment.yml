@@ -1,0 +1,79 @@
+name: NSH Android experiment
+
+on:
+  pull_request:
+    paths:
+      - "experiments/nsh-tui-mobile/**"
+      - ".github/workflows/nsh-android-experiment.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nsh-android-experiment-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-arm64:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'experiment/nsh-tui-to-mobile-20261214'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: "1.100.1"
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "2"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_PROFILE_RELEASE_DEBUG: "0"
+      CARGO_PROFILE_RUNNER_LTO: "thin"
+      CARGO_PROFILE_RUNNER_CODEGEN_UNITS: "8"
+    defaults:
+      run:
+        shell: bash
+        working-directory: experiments/nsh-tui-mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Install scoped build tools
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt
+          rustup target add aarch64-linux-android --toolchain "$RUSTUP_TOOLCHAIN"
+          if ! test -f "$ANDROID_HOME/platforms/android-35/android.jar"; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35"
+          fi
+          test -d "$ANDROID_HOME/ndk"
+          test -d "$ANDROID_HOME/build-tools"
+          sudo apt-get update -qq
+          sudo apt-get install -y libclang-dev
+      - name: Install and verify NSH 0.9.0
+        run: |
+          mkdir -p "$RUNNER_TEMP/nsh"
+          curl -fsSL --retry 3 https://github.com/longbridge/nsh/releases/download/v0.9.0/nsh-linux-x86_64.tar.gz -o "$RUNNER_TEMP/nsh.tar.gz"
+          printf '%s  %s\n' d6fd87bed647299bafbe81da9b1f5d65a035e4c8af420a237c285cbd632cd200 "$RUNNER_TEMP/nsh.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/nsh.tar.gz" -C "$RUNNER_TEMP/nsh"
+          binary="$(find "$RUNNER_TEMP/nsh" -type f -path '*/bin/nsh' -print -quit)"
+          test -x "$binary"
+          dirname "$binary" >> "$GITHUB_PATH"
+      - name: Verify tokens and Rust capability
+        run: |
+          nsh --version
+          python3 scripts/sync_tokens.py --check
+          cargo test --manifest-path watch/Cargo.toml --lib
+          cargo check --lib
+      - name: Build Android ARM64 experimental APK
+        run: |
+          df -h .
+          nsh package . --target android --abi arm64-v8a --out "$RUNNER_TEMP/nsh-apk"
+          find "$RUNNER_TEMP/nsh-apk" -type f -name '*.apk' -print -exec sha256sum {} \;
+          test -n "$(find "$RUNNER_TEMP/nsh-apk" -type f -name '*.apk' -print -quit)"
+      - name: Upload experimental APK (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresnica-nsh-experimental-arm64
+          path: ${{ runner.temp }}/nsh-apk/**/*.apk
+          if-no-files-found: error
+          retention-days: 7

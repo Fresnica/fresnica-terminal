@@ -1,0 +1,9 @@
+[package]
+name = "fresnica-nsh-watch"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fresnica-client = { git = "https://github.com/Fresnica/fresnica.git", rev = "068464122b8309f3ed8a289332798555686351e1" }
+tempfile = "=3.27.0"
