@@ -76,6 +76,7 @@ fn action(label: &'static str, dark: Signal<bool>) -> impl IntoElement {
 
 fn tab(
     label: &'static str,
+    compact_label: &'static str,
     index: usize,
     selected: Signal<usize>,
     dark: Signal<bool>,
@@ -83,8 +84,8 @@ fn tab(
     button()
         .min_h(px(44.0))
         .flex_1()
-        .p_1()
         .on_press(move || selected.set(index))
+        .accessibility_label(label)
         .bg(move || {
             rgb(if selected.get() == index {
                 palette(dark.get()).surface
@@ -92,13 +93,23 @@ fn tab(
                 palette(dark.get()).canvas
             })
         })
-        .child(text(label).text_size(px(11.0)).text_color(move || {
-            rgb(if selected.get() == index {
-                palette(dark.get()).primary
-            } else {
-                palette(dark.get()).content_secondary
+        .child(
+            text(move || {
+                if window().width < Points(400.0) {
+                    compact_label
+                } else {
+                    label
+                }
             })
-        }))
+            .text_size(px(11.0))
+            .text_color(move || {
+                rgb(if selected.get() == index {
+                    palette(dark.get()).primary
+                } else {
+                    palette(dark.get()).content_secondary
+                })
+            }),
+        )
 }
 
 fn home(dark: Signal<bool>, hidden: Signal<bool>) -> impl IntoElement {
@@ -300,11 +311,11 @@ pub fn App() -> impl IntoElement {
                             .bg(move || rgb(palette(dark.get()).canvas))
                             .border_t_1()
                             .border_t_color(move || rgb(palette(dark.get()).separator))
-                            .child(tab("Home", 0, selected, dark))
-                            .child(tab("Activity", 1, selected, dark))
-                            .child(tab("Actions", 2, selected, dark))
-                            .child(tab("dApps", 3, selected, dark))
-                            .child(tab("Settings", 4, selected, dark)),
+                            .child(tab("Home", "Home", 0, selected, dark))
+                            .child(tab("Activity", "Log", 1, selected, dark))
+                            .child(tab("Actions", "Act", 2, selected, dark))
+                            .child(tab("dApps", "dApps", 3, selected, dark))
+                            .child(tab("Settings", "Menu", 4, selected, dark)),
                     ),
             )
     };

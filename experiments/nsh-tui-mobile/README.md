@@ -26,6 +26,7 @@ python3 scripts/sync_tokens.py --check
 cargo check --lib
 cargo test --lib
 nsh test App.test.tsx --target tui
+nsh test App.tui-layout.test.tsx --target tui
 nsh test App.mobile.test.tsx
 nsh run --target tui
 ```

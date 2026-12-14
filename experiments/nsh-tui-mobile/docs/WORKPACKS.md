@@ -15,6 +15,8 @@ Deployment: none. RN Mobile and Core are untouched.
 
 ## Work packages & acceptance
 
+Results: WP01, WP02, WP03, WP05 passed. WP04 Android/iOS headless smoke test passed, native phone build remains untested. See [EVIDENCE.md](EVIDENCE.md).
+
 | ID | Ownership / change | Acceptance |
 | --- | --- | --- |
 | WP01 | Design token capture: pinned Web token snapshot, generated Rust semantic palette, roundtrip guard | `python3 scripts/sync_tokens.py --check`, contrast and semantic role unit tests |

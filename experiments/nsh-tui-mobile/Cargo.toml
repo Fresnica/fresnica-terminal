@@ -1,5 +1,5 @@
 [package]
-name = "fresnica-nsh-experiment"
+name = "nsh-app-fresnica-nsh"
 version = "0.1.0"
 edition = "2024"
 publish = false

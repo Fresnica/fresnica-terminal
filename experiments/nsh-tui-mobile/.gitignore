@@ -1,3 +1,4 @@
-# NSH generated build directories
+# NSH generated output
 /target
 /.nsh
+/tui-home-*.cells.json
