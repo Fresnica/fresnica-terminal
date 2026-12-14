@@ -21,7 +21,7 @@
 | Android/iOS headless platform smoke | PASS: `nsh test App.mobile.test.tsx`, 1/1 across four widths |
 | Real Android/iOS app build | NOT TESTED: Android SDK/NDK/device and macOS/Xcode unavailable on SAINT |
 
-Real TUI Cell JSON screenshots revealed truncated navigation labels at 320/375 pt. The corrected Rust UI selects compact visible labels under 400 pt, retaining full accessibility labels. Verified final bottom rows:
+Real TUI Cell JSON screenshots initially revealed truncated navigation labels at 320/375 pt. See the [terminal preview](TUI-PREVIEW.md). The corrected Rust UI selects compact visible labels under 400 pt, retaining full accessibility labels. Verified final bottom rows:
 
 ```text
 320: Home     Log      Act     dApps   Menu
